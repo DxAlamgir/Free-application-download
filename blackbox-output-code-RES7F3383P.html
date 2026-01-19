@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাপ ডাউনলোড সেন্টার</title>
+    <!-- Firebase SDK CDN (v9+ modular) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCUyA7fduMxLCI0odxwpGA7ozpFPPC2zg0",
+            authDomain: "user-id-seller.firebaseapp.com",
+            databaseURL: "https://user-id-seller-default-rtdb.firebaseio.com",
+            projectId: "user-id-seller",
+            storageBucket: "user-id-seller.firebasestorage.app",
+            messagingSenderId: "238375245987",
+            appId: "1:238375245987:web:5986d4bd85fe611c20c716",
+            measurementId: "G-B25CC2NVVE"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getDatabase(app);
+
+        // Function to load apps from Firebase
+        window.loadApps = function() {
+            const appsRef = ref(db, 'apps');
+            onValue(appsRef, (snapshot) => {
+                const data = snapshot.val();
+                const appGrid = document.querySelector('.app-grid');
+                appGrid.innerHTML = ''; // Clear existing cards
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        const app = data[key];
+                        const appCard = document.createElement('div');
+                        appCard.className = 'app-card';
+                        appCard.innerHTML = `
+                            <img src="${app.imageUrl || 'https://via.placeholder.com/80'}" alt="অ্যাপ আইকন">
+                            <h3>${app.name}</h3>
+                            <p>${app.description}</p>
+                            <button class="download-btn" onclick="window.open('${app.downloadUrl}', '_blank')">ডাউনলোড</button>
+                        `;
+                        appGrid.appendChild(appCard);
+                    });
+                } else {
+                    appGrid.innerHTML = '<p>কোনো অ্যাপ পাওয়া যায়নি।</p>';
+                }
+            });
+        };
+    </script>
+    <style>
+        /* রিসেট এবং বেসিক স্টাইল */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* পার্টিকেল ক্যানভাস */
+        #particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        /* হেডার */
+        header {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1.2em;
+        }
+        /* মেইন কনটেন্ট */
+        main {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .app-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .app-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .app-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .app-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .app-card p {
+            margin-bottom: 15px;
+        }
+        .download-btn {
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .download-btn:hover {
+            background: #ff5252;
+        }
+        /* ফুটার */
+        footer {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        /* রেসপন্সিভ */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body onload="loadApps()">
+    <!-- পার্টিকেল অ্যানিমেশন ক্যানভাস -->
+    <canvas id="particles"></canvas>
+
+    <!-- হেডার -->
+    <header>
+        <h1>অ্যাপ ডাউনলোড সেন্টার</h1>
+        <p>সেরা অ্যাপ্লিকেশনগুলো ডাউনলোড করুন – ফ্রি এবং সহজ!</p>
+    </header>
+
+    <!-- মেইন কনটেন্ট -->
+    <main>
+        <div class="app-grid">
+            <!-- অ্যাপ কার্ডগুলো Firebase থেকে ডাইনামিক্যালি লোড হবে -->
+        </div>
+    </main>
+
+    <!-- ফুটার -->
+    <footer>
+        <p>&copy; 2023 অ্যাপ ডাউনলোড সেন্টার। সব অধিকার সংরক্ষিত।</p>
+    </footer>
+
+    <!-- JavaScript for Particle Animation -->
+    <script>
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const particleCount = 100;
+
+        // পার্টিকেল ক্লাস
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // পার্টিকেল তৈরি
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        // অ্যানিমেশন লুপ
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // রিসাইজ হ্যান্ডল
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
